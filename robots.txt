@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://beloree-fr.com/sitemap.xml
