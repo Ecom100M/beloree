@@ -141,3 +141,8 @@ img[src*="r-sauna"]{object-position:70% 50%}
 .froid .duo .neuf{background:#fff;color:var(--foret)}
 @media(max-width:860px){.hero h1 em{color:#fff}}
 @media(max-width:430px){.hero .pastille{font-size:clamp(.6rem,3.12vw,.84rem);padding:8px 11px;gap:7px}.hero .pastille svg{width:16px;height:16px;flex:none}}
+.prix em{font:600 .92rem Figtree,sans-serif;color:var(--gris);margin-left:5px;white-space:nowrap}.carte .prix em{font-size:.86rem}
+.calc{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 16px;margin-top:22px;padding:16px 18px;border-radius:14px;background:var(--brume)}.calc label{font-weight:600}.calc input{width:92px;height:44px;border:1px solid var(--trait);border-radius:10px;padding:0 12px;font:600 1rem Figtree,sans-serif;background:#fff;color:inherit}.calc p{grid-column:1/-1;font-size:.95rem;color:var(--gris)}.calc p b{color:var(--encre)}.lg small{display:block;color:var(--gris)}
+/* Accueil : carrelage en bandeau sur la dernière ligne */
+@media(min-width:901px){.tuiles{--h:clamp(190px,17.5vw,236px);grid-template-rows:repeat(6,var(--h)) calc(var(--h)*1.85)}.tuile.large[href*=carrelage]{grid-column:1/-1}}
+.leg{margin-top:12px;font-size:.97rem;color:var(--gris)}.det h3+.coche{margin-top:12px}
