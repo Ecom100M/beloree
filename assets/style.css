@@ -146,3 +146,4 @@ img[src*="r-sauna"]{object-position:70% 50%}
 /* Accueil : carrelage en bandeau sur la dernière ligne */
 @media(min-width:901px){.tuiles{--h:clamp(190px,17.5vw,236px);grid-template-rows:repeat(6,var(--h)) calc(var(--h)*1.85)}.tuile.large[href*=carrelage]{grid-column:1/-1}}
 .leg{margin-top:12px;font-size:.97rem;color:var(--gris)}.det h3+.coche{margin-top:12px}
+@media(hover:none),(max-width:900px){.carte .deux{display:none}}

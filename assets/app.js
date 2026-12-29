@@ -2,7 +2,7 @@
 const eur=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:n%1?2:0}),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const mem=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let pan=mem('panier',{}),fav=mem('favoris',[]),cmp=[];const url=p=>R+'produits/'+p.id+'.html',nom=p=>(p.m?p.m+' ':'')+p.n;
-const vis=p=>`<span class="vis ${p.u}">${p.img?`<img src="${R+p.img}" alt="">`:`<span class="vide">${ICONES[p.c]}</span>`}</span>`;
+const vis=p=>`<span class="vis ${p.u}">${p.img?`<img src="${R+p.img.replace('/produits/','/petit/')}" alt="">`:`<span class="vide">${ICONES[p.c]}</span>`}</span>`;
 const pu=p=>p.pu||p.p,um=p=>p.b?' / m²':'',dec=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:2}),bt=(p,n)=>n+(n>1?' boîtes':' boîte')+', soit '+dec(n*p.b)+' m²';
 const valid=()=>Object.keys(pan).filter(i=>by[i]&&by[i].p);
 function maj(){const n=valid().reduce((s,i)=>s+pan[i],0);$$('[data-nbp]').forEach(e=>e.textContent=n||'');$$('[data-nbf]').forEach(e=>e.textContent=fav.filter(i=>by[i]).length||'');$$('[data-fav]').forEach(b=>b.setAttribute('aria-pressed',fav.includes(b.dataset.fav)));
