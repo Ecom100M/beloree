@@ -56,7 +56,7 @@ K.forEach(n=>{f[n].addEventListener('blur',()=>{if(f[n].value)v(n)});f[n].addEve
 ct.addEventListener('submit',async e=>{e.preventDefault();dit('');const faux=K.filter(n=>!v(n));if(faux.length){f[faux[0]].focus();return}const b=$('.btn',ct),{envoi,mail}=ct.dataset;
  if(envoi){b.disabled=true;try{const r=await fetch(envoi,{method:'POST',headers:{Accept:'application/json'},body:new FormData(ct)});if(!r.ok)throw 0;ct.reset();dit('Merci, votre message est bien envoyé.')}catch{dit("Votre message n'est pas parti. Vérifiez votre connexion puis réessayez.")}b.disabled=false}
  else if(mail)location.href='mailto:'+mail+'?subject='+encodeURIComponent(f.sujet.value+(f.produit.value?' : '+f.produit.value:''))+'&body='+encodeURIComponent(f.message.value+'\n\n'+f.nom.value+'\n'+f.email.value);
- else dit("L'envoi des messages n'est pas encore ouvert. Votre message n'a pas été envoyé.")})}
+ else dit("Votre message n'a pas pu être envoyé. Réessayez un peu plus tard.")})}
 /* date de livraison : jours ouvres comptes a partir du lendemain, sans week-ends ni jours feries, a l'heure de Paris */
 const JOUR=864e5,ferie=d=>{const y=d.getUTCFullYear(),a=y%19,b=y/100|0,c=y%100,h=(19*a+b-(b>>2)-((b-((b+8)/25|0)+1)/3|0)+15)%30,l=(32+2*(b%4)+2*(c>>2)-h-c%4)%7,m=(a+11*h+22*l)/451|0,k=h+l-7*m+114,P=Date.UTC(y,(k/31|0)-1,k%31+1);return ['1-1','5-1','5-8','7-14','8-15','11-1','11-11','12-25'].includes(d.getUTCMonth()+1+'-'+d.getUTCDate())||[1,39,50].some(n=>P+n*JOUR==+d)};
 const ouvres=(d,n)=>{while(n){d=new Date(+d+JOUR);if(d.getUTCDay()%6&&!ferie(d))n--}return d};
@@ -69,7 +69,7 @@ K.forEach(n=>{ch(n).addEventListener('blur',()=>{if(ch(n).value)ver(n)});ch(n).a
 cd.addEventListener('submit',e=>{e.preventDefault();info('');const faux=K.filter(n=>!ver(n));if(faux.length){ch(faux[0]).focus();return}
  const l=valid();if(!l.length)return;
  const c={client:Object.fromEntries([...K,'pays'].map(n=>[n,val(n)])),articles:l.map(i=>({id:i,nom:nom(by[i]),quantite:pan[i],prix_centimes:cts(i,1)})),livraison_centimes:0,total_centimes:l.reduce((s,i)=>s+cts(i),0)};
- if(typeof window.payer=='function')window.payer(c);else info("Le paiement en ligne n'est pas encore ouvert. Rien n'a été débité et aucune commande n'a été enregistrée.")});
+ if(typeof window.payer=='function')window.payer(c);else info("Le paiement n'a pas pu être lancé. Rien n'a été débité et aucune commande n'a été enregistrée.")});
 /* adresses proposees : service public de geocodage de l'IGN. S'il ne repond pas, la saisie a la main reste possible */
 const EX={telephone:['06 12 34 56 78','0470 12 34 56'],cp:['75001','1000'],ville:['Paris','Bruxelles'],adresse:['15 rue des Jardins','Rue des Jardins 15']};
 const pays=()=>{const b=+belge();Object.keys(EX).forEach(n=>ch(n).placeholder=EX[n][b]);ch('cp').maxLength=5-b;['cp','telephone'].forEach(n=>{if(ch(n).value)ver(n);else{$('#e-'+n).textContent='';ch(n).removeAttribute('aria-invalid')}})};
@@ -92,5 +92,5 @@ const fq=$('#fq');if(fq)fq.addEventListener('input',()=>{const w=norm(fq.value).
 const su=$('#suivi');if(su){const f=su.elements,D={numero:[/\S/,'Indiquez votre numéro de commande.'],email:[/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,"Indiquez l'email utilisé pour la commande."]},K=Object.keys(D),et=$('#s-etat');
 const v=n=>{const ok=D[n][0].test(f[n].value.trim());$('#es-'+n).textContent=ok?'':D[n][1];f[n].setAttribute('aria-invalid',!ok);return ok};
 K.forEach(n=>f[n].addEventListener('input',()=>{if(f[n].getAttribute('aria-invalid')=='true')v(n)}));
-su.addEventListener('submit',e=>{e.preventDefault();et.hidden=true;const faux=K.filter(n=>!v(n));if(faux.length){f[faux[0]].focus();return}et.textContent="Le suivi en ligne n'est pas encore ouvert. Aucune recherche n'a été lancée.";et.hidden=false;et.focus()})}
+su.addEventListener('submit',e=>{e.preventDefault();et.hidden=true;const faux=K.filter(n=>!v(n));if(faux.length){f[faux[0]].focus();return}et.textContent="Le suivi ne peut pas s'afficher pour le moment. Votre numéro de suivi figure aussi dans l'e-mail d'expédition.";et.hidden=false;et.focus()})}
 })();
