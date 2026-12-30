@@ -4,19 +4,29 @@ const mem=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return
 let pan=mem('panier',{}),fav=mem('favoris',[]),cmp=[];const url=p=>R+'produits/'+p.id+'.html',nom=p=>(p.m?p.m+' ':'')+p.n;
 const vis=p=>`<span class="vis ${p.u}">${p.img?`<img src="${R+p.img.replace('/produits/','/petit/')}" alt="">`:`<span class="vide">${ICONES[p.c]}</span>`}</span>`;
 const pu=p=>p.pu||p.p,um=p=>p.b?' / m²':'',dec=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:2}),bt=(p,n)=>n+(n>1?' boîtes':' boîte')+', soit '+dec(n*p.b)+' m²';
+const eu2=c=>(c/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}),cts=(i,n=pan[i])=>Math.round(pu(by[i])*100)*n,svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const POUB=svg('<path d="M10 11v6M14 11v6M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>');
 const valid=()=>Object.keys(pan).filter(i=>by[i]&&by[i].p);
 function maj(){const n=valid().reduce((s,i)=>s+pan[i],0);$$('[data-nbp]').forEach(e=>e.textContent=n||'');$$('[data-nbf]').forEach(e=>e.textContent=fav.filter(i=>by[i]).length||'');$$('[data-fav]').forEach(b=>b.setAttribute('aria-pressed',fav.includes(b.dataset.fav)));
- const l=valid(),t=l.reduce((s,i)=>s+pan[i]*pu(by[i]),0);const h=l.length?l.map(i=>`<div class="lg">${vis(by[i])}<div><a href="${url(by[i])}"><b>${esc(nom(by[i]))}</b></a>${by[i].b?`<small>${bt(by[i],pan[i])}</small>`:''}<div class="qte"><button data-q="${i},-1" aria-label="Retirer un">−</button><output>${pan[i]}</output><button data-q="${i},1" aria-label="Ajouter un">+</button></div></div><b>${eur(pan[i]*pu(by[i]))}</b></div>`).join(''):`<div class="vide-msg"><p>Votre panier est vide.</p><a class="btn" href="${R}catalogue.html">Voir le catalogue</a></div>`;
- $$('[data-panier]').forEach(e=>e.innerHTML=h);$$('[data-total]').forEach(e=>e.textContent=eur(t));$$('[data-siplein]').forEach(e=>e.hidden=!l.length);const se=+document.body.dataset.seuil||99;$$('[data-port]').forEach(e=>e.innerHTML=t>=se?'<p class="port ok">Livraison gratuite sur cette commande</p>':`<p class="port">Plus que <b>${eur(Math.round((se-t)*100)/100)}</b> pour la livraison gratuite<i><u style="width:${Math.round(t/se*100)}%"></u></i></p>`);
+ const l=valid(),H=(s,v)=>$$(s).forEach(e=>e.innerHTML=v),foc=document.activeElement?.dataset?.q;
+ $$('[data-siplein]').forEach(e=>e.hidden=!l.length);$$('[data-sivide]').forEach(e=>e.hidden=!!l.length);
+ H('[data-cpt]',`(${n} article${n>1?'s':''})`);H('[data-total]',eu2(l.reduce((s,i)=>s+cts(i),0)));
+ const Q=i=>`<div class="p-qte"><button type="button" data-q="${i},-1" aria-label="Diminuer la quantité">−</button><output>${pan[i]}</output><button type="button" data-q="${i},1" aria-label="Augmenter la quantité">+</button></div>`;
+ H('[data-panier]',l.map(i=>{const p=by[i];return `<div class="p-l"><a href="${url(p)}" tabindex="-1" aria-hidden="true">${vis(p)}</a><div><div class="p-h"><a href="${url(p)}">${esc(nom(p))}</a><b>${eu2(cts(i))}</b></div><p>${eu2(cts(i,1))} / ${p.b?'boîte':'unité'}${p.b?'<br>'+bt(p,pan[i]):''}</p><div class="p-b">${Q(i)}<button class="p-sup" data-sup="${i}" aria-label="Supprimer ${esc(nom(p))}">${POUB}<span>Supprimer</span></button></div></div></div>`}).join(''));
+ H('[data-lignes]',l.map(i=>{const p=by[i];return `<div class="c-l"><div class="c-v">${vis(p)}<span>${pan[i]}</span></div><div><p title="${esc(nom(p))}">${esc(nom(p))}</p><div>${Q(i)}<button type="button" class="c-sup" data-sup="${i}">Supprimer</button></div></div><b>${eu2(cts(i))}</b></div>`}).join(''));
+ if(foc)$(`[data-q="${foc}"]`)?.focus();
  const f=$('[data-favoris]');if(f){const L=fav.filter(i=>by[i]);f.innerHTML=L.length?L.map(i=>`<div class="lg">${vis(by[i])}<div><a href="${url(by[i])}"><b>${esc(nom(by[i]))}</b></a><small>${esc(by[i].a)}</small></div><button class="fav" data-fav="${i}" aria-label="Retirer des favoris" aria-pressed="true">${COEUR}</button></div>`).join(''):`<div class="vide-msg"><p>Aucun favori pour l'instant. Touchez le cœur d'un produit pour le retrouver ici.</p><a class="btn" href="${R}catalogue.html">Voir le catalogue</a></div>`}}
 const pas=n=>{const b=$$('.mini button');if(b.length<2)return;const k=b.findIndex(x=>x.hasAttribute('aria-current')),v=b[(k+n+b.length)%b.length];v.click();$('#zoom>img').src=$('#grande').src};
 const sf=$('#surf'),boites=()=>{if(!sf)return;const n=+$('#qte').textContent,b=+sf.dataset.b;$('#calcr').innerHTML=`<b>${bt({b},n)} : ${eur(Math.round(n*sf.dataset.pu*100)/100)}</b>`};
 if(sf)sf.addEventListener('input',()=>{const s=parseFloat(sf.value);if(!(s>0))return;$('#qte').textContent=Math.max(1,Math.ceil(Math.min(s,2000)*1.1/sf.dataset.b-1e-9));boites();$('#calcr').insertAdjacentHTML('beforeend','<br>10 % de marge comprise pour les coupes.')});
+let minut;const cache=()=>{clearTimeout(minut);$('#ajoute').classList.remove('vu')};
+const ajoute=p=>{const a=$('#ajoute');a.innerHTML=`<div class="a-h"><span class="a-ok">${svg('<path d="M20 6 9 17l-5-5"/>')}</span><div><b>Produit ajouté au panier</b><div class="a-p">${vis(p)}<div><p>${esc(nom(p))}</p><b>${eu2(cts(p.id,1))}${p.b?' / boîte':''}</b></div></div></div><button data-cache aria-label="Fermer">×</button></div><div class="a-b"><a href="${R}panier.html">Voir le panier</a><button data-cache>Continuer mes achats</button></div>`;a.classList.add('vu');clearTimeout(minut);minut=setTimeout(cache,5000)};
 const ouvre=s=>{const d=$(s);if(d&&!d.open)d.showModal()};
 document.addEventListener('click',e=>{const t=e.target.closest('button,a,dialog');if(!t)return;const d=t.dataset;
  if(t.tagName=='DIALOG'){if(e.target==t)t.close();return}
  if(d.ouvre){e.preventDefault();ouvre(d.ouvre)}if('ferme' in d)t.closest('dialog').close();
- if(d.ajout){const q=+($('#qte')?.textContent)||1;pan[d.ajout]=(pan[d.ajout]||0)+(t.closest('.achete')?q:1);put('panier',pan);maj();ouvre('#panier')}
+ if(d.ajout){const q=+($('#qte')?.textContent)||1;pan[d.ajout]=(pan[d.ajout]||0)+(t.closest('.achete')?q:1);put('panier',pan);maj();ajoute(by[d.ajout])}
+ if(d.sup){delete pan[d.sup];put('panier',pan);maj()}if('vider' in d){pan={};put('panier',pan);maj()}if('cache' in d)cache();
  if(d.q){const[i,n]=d.q.split(',');pan[i]=(pan[i]||0)+ +n;if(pan[i]<1)delete pan[i];put('panier',pan);maj()}
  if(d.n){const o=$('#qte');o.textContent=Math.max(1,+o.textContent+ +d.n);boites()}
  if(d.fav){fav=fav.includes(d.fav)?fav.filter(x=>x!=d.fav):[...fav,d.fav];put('favoris',fav);maj()}
@@ -38,4 +48,13 @@ const u=new URLSearchParams(location.search);if($('#liste')){const m=u.get('marq
 const co=$('.colle'),ac=$('.achete');if(co&&ac){co.hidden=false;const f=()=>co.classList.toggle('vu',ac.getBoundingClientRect().bottom<0);addEventListener('scroll',f,{passive:true});f()}
 if(!$('.mini'))$$('.fl').forEach(b=>b.hidden=true);
 const ct=$('#contact');if(ct)ct.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(ct);location.href='mailto:'+ct.dataset.mail+'?subject='+encodeURIComponent(f.get('sujet'))+'&body='+encodeURIComponent(f.get('message')+'\n\n'+f.get('nom'))});if(ct&&u.get('sujet'))ct.sujet.value=u.get('sujet');
+/* commande : le module de paiement se branche en definissant window.payer(commande) */
+const cd=$('#commande');if(cd){const REG={email:[/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,'Indiquez un email valide.'],prenom:[/\S/,'Indiquez votre prénom.'],nom:[/\S/,'Indiquez votre nom.'],telephone:[/^(?:\+33|0033|0)[1-9]\d{8}$/,'Indiquez un téléphone à 10 chiffres.'],adresse:[/\S.*\S/,'Indiquez votre adresse.'],cp:[/^(?!9[78])\d{5}$/,'Indiquez un code postal de France métropolitaine ou de Corse.'],ville:[/\S/,'Indiquez votre ville.']},K=Object.keys(REG),ch=n=>cd.elements[n];
+const val=n=>{const v=ch(n).value.trim();return n=='telephone'?v.replace(/[\s.\-()]/g,''):v},ver=n=>{const ok=REG[n][0].test(val(n));$('#e-'+n).textContent=ok?'':REG[n][1];ch(n).setAttribute('aria-invalid',!ok);return ok},info=m=>$$('[data-info]').forEach(e=>{e.textContent=m;e.hidden=!m});
+K.forEach(n=>{ch(n).addEventListener('blur',()=>{if(ch(n).value)ver(n)});ch(n).addEventListener('input',()=>{if(ch(n).getAttribute('aria-invalid')=='true')ver(n)})});
+cd.addEventListener('submit',e=>{e.preventDefault();info('');const faux=K.filter(n=>!ver(n));if(faux.length){ch(faux[0]).focus();return}
+ const l=valid();if(!l.length)return;
+ const c={client:Object.fromEntries([...K,'pays'].map(n=>[n,val(n)])),articles:l.map(i=>({id:i,nom:nom(by[i]),quantite:pan[i],prix_centimes:cts(i,1)})),livraison_centimes:0,total_centimes:l.reduce((s,i)=>s+cts(i),0)};
+ if(typeof window.payer=='function')window.payer(c);else info("Le paiement en ligne n'est pas encore ouvert. Rien n'a été débité et aucune commande n'a été enregistrée.")});
+$('#code').addEventListener('submit',e=>{e.preventDefault();$('#code .err').textContent=e.target.elements.code.value.trim()?"Ce code promo n'est pas valide.":''})}
 })();
