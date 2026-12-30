@@ -177,3 +177,4 @@ img[src*="r-sauna"]{object-position:70% 50%}
 @media(max-width:767px){.p-l{grid-template-columns:96px minmax(0,1fr);padding:16px}.p-h{font-size:.93rem}.c-grille .p-carte{padding:20px}}
 @media(max-width:639px){.p-sup span,.c-barre p span,.c-barre a span{display:none}.c-cb i{padding:5px 6px}}
 @media(prefers-reduced-motion:reduce){.ajoute{transition:none}}
+.p-port small{display:block;font-size:.9rem;font-weight:600;margin-top:2px}
