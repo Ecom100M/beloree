@@ -1,7 +1,7 @@
 (()=>{const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],P=window.PRODUITS,R=document.body.dataset.r||'',by=Object.fromEntries(P.map(p=>[p.id,p]));
 const eur=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:n%1?2:0}),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const mem=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let pan=mem('panier',{}),fav=mem('favoris',[]),cmp=[];const url=p=>R+'produits/'+p.id+'.html',nom=p=>(p.m?p.m+' ':'')+p.n;
+let dates=()=>{};let pan=mem('panier',{}),fav=mem('favoris',[]),cmp=[];const url=p=>R+'produits/'+p.id+'.html',nom=p=>(p.m?p.m+' ':'')+p.n;
 const vis=p=>`<span class="vis ${p.u}">${p.img?`<img src="${R+p.img.replace('/produits/','/petit/')}" alt="">`:`<span class="vide">${ICONES[p.c]}</span>`}</span>`;
 const pu=p=>p.pu||p.p,um=p=>p.b?' / m²':'',dec=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:2}),bt=(p,n)=>n+(n>1?' boîtes':' boîte')+', soit '+dec(n*p.b)+' m²';
 const eu2=c=>(c/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}),cts=(i,n=pan[i])=>Math.round(pu(by[i])*100)*n,svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -14,6 +14,7 @@ function maj(){const n=valid().reduce((s,i)=>s+pan[i],0);$$('[data-nbp]').forEac
  const Q=i=>`<div class="p-qte"><button type="button" data-q="${i},-1" aria-label="Diminuer la quantité">−</button><output>${pan[i]}</output><button type="button" data-q="${i},1" aria-label="Augmenter la quantité">+</button></div>`;
  H('[data-panier]',l.map(i=>{const p=by[i];return `<div class="p-l"><a href="${url(p)}" tabindex="-1" aria-hidden="true">${vis(p)}</a><div><div class="p-h"><a href="${url(p)}">${esc(nom(p))}</a><b>${eu2(cts(i))}</b></div><p>${eu2(cts(i,1))} / ${p.b?'boîte':'unité'}${p.b?'<br>'+bt(p,pan[i]):''}</p><div class="p-b">${Q(i)}<button class="p-sup" data-sup="${i}" aria-label="Supprimer ${esc(nom(p))}">${POUB}<span>Supprimer</span></button></div></div></div>`}).join(''));
  H('[data-lignes]',l.map(i=>{const p=by[i];return `<div class="c-l"><div class="c-v">${vis(p)}<span>${pan[i]}</span></div><div><p title="${esc(nom(p))}">${esc(nom(p))}</p><div>${Q(i)}<button type="button" class="c-sup" data-sup="${i}">Supprimer</button></div></div><b>${eu2(cts(i))}</b></div>`}).join(''));
+ dates();
  if(foc)$(`[data-q="${foc}"]`)?.focus();
  const f=$('[data-favoris]');if(f){const L=fav.filter(i=>by[i]);f.innerHTML=L.length?L.map(i=>`<div class="lg">${vis(by[i])}<div><a href="${url(by[i])}"><b>${esc(nom(by[i]))}</b></a><small>${esc(by[i].a)}</small></div><button class="fav" data-fav="${i}" aria-label="Retirer des favoris" aria-pressed="true">${COEUR}</button></div>`).join(''):`<div class="vide-msg"><p>Aucun favori pour l'instant. Touchez le cœur d'un produit pour le retrouver ici.</p><a class="btn" href="${R}catalogue.html">Voir le catalogue</a></div>`}}
 const pas=n=>{const b=$$('.mini button');if(b.length<2)return;const k=b.findIndex(x=>x.hasAttribute('aria-current')),v=b[(k+n+b.length)%b.length];v.click();$('#zoom>img').src=$('#grande').src};
@@ -49,6 +50,7 @@ const co=$('.colle'),ac=$('.achete');if(co&&ac){co.hidden=false;const f=()=>co.c
 if(!$('.mini'))$$('.fl').forEach(b=>b.hidden=true);
 const ct=$('#contact');if(ct){const f=ct.elements,D={nom:[/\S/,'Indiquez votre nom.'],email:[/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,'Indiquez un email valide.'],sujet:[/\S/,'Choisissez un sujet.'],message:[/\S/,'Écrivez votre message.']},K=Object.keys(D),et=$('#k-etat'),sj=u.get('sujet');
 const v=n=>{const ok=D[n][0].test(f[n].value.trim());$('#ek-'+n).textContent=ok?'':D[n][1];f[n].setAttribute('aria-invalid',!ok);return ok},dit=m=>{et.textContent=m;et.hidden=!m;if(m)et.focus()};
+const mo={commande:'Question sur une commande',retour:'Retour ou remboursement'}[u.get('motif')];if(mo)f.sujet.value=mo;
 if(sj){f.sujet.value='Question sur un produit';f.produit.value=sj;$('[data-produit]').hidden=false}
 K.forEach(n=>{f[n].addEventListener('blur',()=>{if(f[n].value)v(n)});f[n].addEventListener('input',()=>{if(f[n].getAttribute('aria-invalid')=='true')v(n)})});
 ct.addEventListener('submit',async e=>{e.preventDefault();dit('');const faux=K.filter(n=>!v(n));if(faux.length){f[faux[0]].focus();return}const b=$('.btn',ct),{envoi,mail}=ct.dataset;
@@ -59,7 +61,7 @@ ct.addEventListener('submit',async e=>{e.preventDefault();dit('');const faux=K.f
 const JOUR=864e5,ferie=d=>{const y=d.getUTCFullYear(),a=y%19,b=y/100|0,c=y%100,h=(19*a+b-(b>>2)-((b-((b+8)/25|0)+1)/3|0)+15)%30,l=(32+2*(b%4)+2*(c>>2)-h-c%4)%7,m=(a+11*h+22*l)/451|0,k=h+l-7*m+114,P=Date.UTC(y,(k/31|0)-1,k%31+1);return ['1-1','5-1','5-8','7-14','8-15','11-1','11-11','12-25'].includes(d.getUTCMonth()+1+'-'+d.getUTCDate())||[1,39,50].some(n=>P+n*JOUR==+d)};
 const ouvres=(d,n)=>{while(n){d=new Date(+d+JOUR);if(d.getUTCDay()%6&&!ferie(d))n--}return d};
 const livre=(auj,D)=>{const[a,b]=D.split('-').map(n=>ouvres(auj,+n)),q=d=>d.getUTCDate()==1?'1er':d.getUTCDate(),m=d=>d.toLocaleDateString('fr-FR',{month:'long',timeZone:'UTC'});return `Commandé aujourd'hui, livré entre le ${q(a)}${m(a)==m(b)?'':' '+m(a)} et le ${q(b)} ${m(b)}`};
-{const j=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}),T=livre(new Date(j+'T00:00:00Z'),document.body.dataset.delai);$$('[data-livre]').forEach(e=>e.textContent=T)}
+{const j=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}),{delai,delaiv}=document.body.dataset;dates=()=>{const D=valid().some(i=>by[i].v)?delaiv:delai;$$('[data-livre]').forEach(e=>e.textContent=livre(new Date(j+'T00:00:00Z'),e.dataset.livre=='panier'?D:e.dataset.livre||delai));$$('[data-delaitxt]').forEach(e=>e.textContent=D.replace('-',' à ')+' jours ouvrés')};dates()}
 /* commande : le module de paiement se branche en definissant window.payer(commande) */
 const cd=$('#commande');if(cd){const REG={email:[/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,'Indiquez un email valide.'],prenom:[/\S/,'Indiquez votre prénom.'],nom:[/\S/,'Indiquez votre nom.'],telephone:[/^(?:\+33|0033|0)[1-9]\d{8}$|^(?:\+32|0032)[1-9]\d{7,8}$/,'Indiquez un téléphone à 10 chiffres.'],adresse:[/\S.*\S/,'Indiquez votre adresse.'],cp:[/^(?!9[78])\d{5}$/,'Indiquez un code postal à 5 chiffres. Nous ne livrons pas l\'outre-mer.'],ville:[/\S/,'Indiquez votre ville.']},BE={telephone:[/^(?:\+32|0032|0)[1-9]\d{7,8}$|^(?:\+33|0033)[1-9]\d{8}$/,'Indiquez un téléphone valide, par exemple 0470 12 34 56.'],cp:[/^[1-9]\d{3}$/,'Indiquez un code postal belge à 4 chiffres.']},K=Object.keys(REG),ch=n=>cd.elements[n],belge=()=>ch('pays').value=='Belgique',rg=n=>belge()&&BE[n]||REG[n];
 const val=n=>{const v=ch(n).value.trim();return n=='telephone'?v.replace(/[\s.\-()]/g,''):v},ver=n=>{const ok=rg(n)[0].test(val(n));$('#e-'+n).textContent=ok?'':rg(n)[1];ch(n).setAttribute('aria-invalid',!ok);return ok},info=m=>$$('[data-info]').forEach(e=>{e.textContent=m;e.hidden=!m});
@@ -84,4 +86,11 @@ ad.addEventListener('input',()=>{$('#num').textContent='';clearTimeout(att);cons
 ad.addEventListener('keydown',e=>{if(ls.hidden)return;if(e.key=='ArrowDown'){e.preventDefault();vise(act+1)}else if(e.key=='ArrowUp'){e.preventDefault();vise(act<0?-1:act-1)}else if(e.key=='Enter'&&act>=0){e.preventDefault();prend(prop[act])}else if(e.key=='Escape')ferme()});
 ad.addEventListener('blur',ferme);ls.addEventListener('mousedown',e=>e.preventDefault());ls.addEventListener('click',e=>{const l=e.target.closest('li');if(l)prend(prop[l.dataset.i])});
 $('#code').addEventListener('submit',e=>{e.preventDefault();$('#code .err').textContent=e.target.elements.code.value.trim()?"Ce code promo n'est pas valide.":''})}
+/* recherche dans les questions frequentes */
+const fq=$('#fq');if(fq)fq.addEventListener('input',()=>{const w=norm(fq.value).split(/\s+/).filter(Boolean);let n=0;$$('.f-g').forEach(g=>{let k=0;$$('details',g).forEach(d=>{const ok=w.every(x=>norm(d.textContent).includes(x));d.hidden=!ok;k+=ok});g.hidden=!k;n+=k});$('#fq-rien').hidden=n>0});
+/* suivi de commande */
+const su=$('#suivi');if(su){const f=su.elements,D={numero:[/\S/,'Indiquez votre numéro de commande.'],email:[/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,"Indiquez l'email utilisé pour la commande."]},K=Object.keys(D),et=$('#s-etat');
+const v=n=>{const ok=D[n][0].test(f[n].value.trim());$('#es-'+n).textContent=ok?'':D[n][1];f[n].setAttribute('aria-invalid',!ok);return ok};
+K.forEach(n=>f[n].addEventListener('input',()=>{if(f[n].getAttribute('aria-invalid')=='true')v(n)}));
+su.addEventListener('submit',e=>{e.preventDefault();et.hidden=true;const faux=K.filter(n=>!v(n));if(faux.length){f[faux[0]].focus();return}et.textContent="Le suivi en ligne n'est pas encore ouvert. Aucune recherche n'a été lancée.";et.hidden=false;et.focus()})}
 })();
