@@ -47,7 +47,14 @@ const ch=$('#q');if(ch){const f=()=>{const w=norm(ch.value).split(/\s+/).filter(
 const u=new URLSearchParams(location.search);if($('#liste')){const m=u.get('marque');if(m)$$('.filtres input[name=Marque]').forEach(i=>i.checked=i.value==m);u.forEach((v,k)=>$$('.filtres input').forEach(i=>{if(i.name==k&&i.value==v)i.checked=true}));filtre()}maj();
 const co=$('.colle'),ac=$('.achete');if(co&&ac){co.hidden=false;const f=()=>co.classList.toggle('vu',ac.getBoundingClientRect().bottom<0);addEventListener('scroll',f,{passive:true});f()}
 if(!$('.mini'))$$('.fl').forEach(b=>b.hidden=true);
-const ct=$('#contact');if(ct)ct.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(ct);location.href='mailto:'+ct.dataset.mail+'?subject='+encodeURIComponent(f.get('sujet'))+'&body='+encodeURIComponent(f.get('message')+'\n\n'+f.get('nom'))});if(ct&&u.get('sujet'))ct.sujet.value=u.get('sujet');
+const ct=$('#contact');if(ct){const f=ct.elements,D={nom:[/\S/,'Indiquez votre nom.'],email:[/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,'Indiquez un email valide.'],sujet:[/\S/,'Choisissez un sujet.'],message:[/\S/,'Écrivez votre message.']},K=Object.keys(D),et=$('#k-etat'),sj=u.get('sujet');
+const v=n=>{const ok=D[n][0].test(f[n].value.trim());$('#ek-'+n).textContent=ok?'':D[n][1];f[n].setAttribute('aria-invalid',!ok);return ok},dit=m=>{et.textContent=m;et.hidden=!m;if(m)et.focus()};
+if(sj){f.sujet.value='Question sur un produit';f.produit.value=sj;$('[data-produit]').hidden=false}
+K.forEach(n=>{f[n].addEventListener('blur',()=>{if(f[n].value)v(n)});f[n].addEventListener('input',()=>{if(f[n].getAttribute('aria-invalid')=='true')v(n)})});
+ct.addEventListener('submit',async e=>{e.preventDefault();dit('');const faux=K.filter(n=>!v(n));if(faux.length){f[faux[0]].focus();return}const b=$('.btn',ct),{envoi,mail}=ct.dataset;
+ if(envoi){b.disabled=true;try{const r=await fetch(envoi,{method:'POST',headers:{Accept:'application/json'},body:new FormData(ct)});if(!r.ok)throw 0;ct.reset();dit('Merci, votre message est bien envoyé.')}catch{dit("Votre message n'est pas parti. Vérifiez votre connexion puis réessayez.")}b.disabled=false}
+ else if(mail)location.href='mailto:'+mail+'?subject='+encodeURIComponent(f.sujet.value+(f.produit.value?' : '+f.produit.value:''))+'&body='+encodeURIComponent(f.message.value+'\n\n'+f.nom.value+'\n'+f.email.value);
+ else dit("L'envoi des messages n'est pas encore ouvert. Votre message n'a pas été envoyé.")})}
 /* date de livraison : jours ouvres comptes a partir du lendemain, sans week-ends ni jours feries, a l'heure de Paris */
 const JOUR=864e5,ferie=d=>{const y=d.getUTCFullYear(),a=y%19,b=y/100|0,c=y%100,h=(19*a+b-(b>>2)-((b-((b+8)/25|0)+1)/3|0)+15)%30,l=(32+2*(b%4)+2*(c>>2)-h-c%4)%7,m=(a+11*h+22*l)/451|0,k=h+l-7*m+114,P=Date.UTC(y,(k/31|0)-1,k%31+1);return ['1-1','5-1','5-8','7-14','8-15','11-1','11-11','12-25'].includes(d.getUTCMonth()+1+'-'+d.getUTCDate())||[1,39,50].some(n=>P+n*JOUR==+d)};
 const ouvres=(d,n)=>{while(n){d=new Date(+d+JOUR);if(d.getUTCDay()%6&&!ferie(d))n--}return d};
