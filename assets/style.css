@@ -147,3 +147,10 @@ img[src*="r-sauna"]{object-position:70% 50%}
 @media(min-width:901px){.tuiles{--h:clamp(190px,17.5vw,236px);grid-template-rows:repeat(6,var(--h)) calc(var(--h)*1.85)}.tuile.large[href*=carrelage]{grid-column:1/-1}}
 .leg{margin-top:12px;font-size:.97rem;color:var(--gris)}.det h3+.coche{margin-top:12px}
 @media(hover:none),(max-width:900px){.carte .deux{display:none}}
+.lien-c{color:var(--foret);text-decoration:underline;overflow-wrap:anywhere}.pied .joindre{margin-top:14px;font-weight:600;line-height:1.9;overflow-wrap:anywhere}
+/* remises */
+.prix.rem{display:block}.prix.rem>b{font-weight:800;margin-right:5px;white-space:nowrap}.prix.rem s{font:500 .84rem Figtree,sans-serif;color:#69766e;margin-left:0;white-space:nowrap}.prix i.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.prix .eco{display:block;font:600 .84rem/1.3 Figtree,sans-serif;letter-spacing:0;color:#1b7d3a;margin-top:3px}.prix .ref{display:block;font:400 .84rem/1.4 Figtree,sans-serif;letter-spacing:0;color:var(--gris);margin-top:4px}
+.pct{position:absolute;left:10px;top:10px;z-index:2;background:#e01e2b;color:#fff;font:700 .86rem/1 Figtree,sans-serif;padding:6px 10px;border-radius:999px}
+.achat .prix.rem{color:var(--foret)}.achat .prix.rem>b{margin-right:10px}.achat .prix.rem s{font-size:1.15rem}.achat .prix .pct2{display:inline-block;vertical-align:middle;margin-left:12px;background:#e01e2b;color:#fff;font:700 .92rem/1 Figtree,sans-serif;letter-spacing:0;padding:7px 12px;border-radius:999px}.achat .prix .eco{font-size:1rem;font-weight:700;color:#c81824;margin-top:8px}
+.colle .prix .eco{display:none}
