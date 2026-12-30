@@ -178,3 +178,4 @@ img[src*="r-sauna"]{object-position:70% 50%}
 @media(max-width:639px){.p-sup span,.c-barre p span,.c-barre a span{display:none}.c-cb i{padding:5px 6px}}
 @media(prefers-reduced-motion:reduce){.ajoute{transition:none}}
 .p-port small{display:block;font-size:.9rem;font-weight:600;margin-top:2px}
+.sugg{position:relative}#sug{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:8;background:#fff;border:1px solid var(--trait);border-radius:12px;box-shadow:0 14px 34px -8px #00000038;padding:6px;max-height:330px;overflow-y:auto}#sug li{display:flex;align-items:center;gap:10px;min-height:48px;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:.86rem;line-height:1.35;color:var(--gris)}#sug li:hover,#sug li[aria-selected=true]{background:var(--brume)}#sug svg{width:18px;color:var(--foret)}#sug b{display:block;color:var(--encre);font-size:.95rem;font-weight:600}.aide{font-size:.84rem;color:var(--gris)}.aide:not(:empty){margin-top:5px}
